@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Application form</title>
+    <style>
+        form{
+    margin:auto;
+    width:600px;
+    background-color:lightblue;
+    padding:25px;
+    border-radius:25px;
+    box-shadow:0 10px 25px grey;
+}
+h2{
+    text-align:center;
+    color:black;
+}
+body{
+    font-family:Roboto;
+    background-color:hsl(221, 33%, 75%);
+}
+input,select,textarea{
+    width:100%;
+    padding:8px;
+    margin:5px;
+}
+label{
+    font-weigth: bold;
+
+}
+button{
+    padding:10px;
+    margin:10px;
+    background:#003366;
+    border-radius:30px;
+    color:cornflowerblue;
+    width:150px;
+    font-size:20px;
+}
+button:hover{
+    background:#127be3;
+}
+    </style>
+</head>
+<body>
+    <form>
+    <h2> Student admission form </h2>
+    <fieldset>
+        <legend>Personal Details</legend>
+        <label> Full name </label>
+        <br><input type="text" autofocus placeholder="Enter full name"required><br>
+        <br><label>Email</label><br>
+        <br><input type="email" autofocus placeholder="Enter Email ID"required><br>
+        <br><label>Password</label><br>
+        <br><input type="Password" autofocus placeholder="Enter Password"required><br>
+        <br><label>Mobile number</label><br>
+        <br><input type="tel" pattern="(0-9)(10)"autofocus placeholder="Enter 10 digit number"required> <br>
+        <br><label>Date Of Birth</label><br>
+        <br><input type="Date"><br>
+        <br><label>Age</label><br>
+        <br><input type="number"min="17"max="60"><br>
+    </fieldset>
+    <feildset>
+        <legend>Academic Details</legend>
+        <label>couse</label>
+        <select> required>
+        <option value="">select</option>
+        <option>MBA</option>
+        <Option>BBA</Option>
+        <option>B.tech</option>
+        </select>
+        <br>
+        <br><label>Branch</label>
+        <br><input type="text" list="Branches">
+        <datalist id="Branches">
+            <option>AI&DS</option>
+            <option>CSE</option>
+            <option>ECE</option>
+            <option>ARTS AND SCIENCE</option>
+        </datalist>
+        <br>
+        <br><label>Percentage</label>
+        <br><input type="range" min="40" max="90">
+    </feildset>
+    <fieldset>
+    <br><legend>preferences</legend>
+    <br><label>Gender</label>
+    <br><input type="radio" name="Gender">Female
+    <br><input type="radio" name="Gender">Male<br>
+    <br><label>Languages Known</label>
+    <input type="checkbox"> Telugu
+    <input type="checkbox"> English
+    <input type="checkbox"> Hindi<br>
+    <br><label>Upload Photo</label><br>
+    <input type="file"><br>
+    <label>comments</label>
+    <textarea rows="5"></textarea>
+    </fieldset>
+    <button>submit</button>
+    <button>cancel</button>
+    </form>
+</body>
+</html>

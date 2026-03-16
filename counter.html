@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang = "en">
+    <head>
+        <meta charset="UTF-8" >
+
+        <title>Document</title>
+        <style>
+            body{
+                background: linear-gradient( to top,pink, rgb(4, 29, 109));
+                margin: 0;
+                text-align: center;
+                font-family: Verdana, Geneva, Tahoma, sans-serif;
+                font-weight: bold;
+                height: 100vh;
+                font-size: 35px;
+                color: brown;
+            }
+            label{
+                font-size: 80px;
+                padding: 10px;
+                margin: 5px;
+            }
+            button{
+                border-radius: 10px;
+                width: 80px;
+                height: 30px;
+                padding: 10px;
+                margin: 10px;
+                font-family: Georgia, 'Times New Roman', Times, serif;
+                font-weight: bold;
+                color: blue;
+                background-color: lightblue;
+                transition: all 0.3 ease;
+            }
+            button:hover{
+                transform: scale(1.2);
+                box-shadow: 2px 2px 2px blueviolet;
+                transition: all 0.3 ease;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Counter</h1>
+        <label id = "number" >0</label>
+        <div>
+            <button id = "raise">Raise</button>
+            <button id = "clear">Clear</button>
+            <button id = "down">Down</button>
+        </div>
+
+        <script>
+            const labelvalue = document.getElementById("number");
+            const raisebtn = document.getElementById("raise");
+            const clearbtn = document.getElementById("clear");
+            const downbtn = document.getElementById("down");
+            let count = 0;
+            raisebtn.onclick = function(){
+                count++;
+                labelvalue.textContent = count;
+                } 
+                downbtn.onclick = function(){
+                    count--;
+                    labelvalue.textContent = count;
+                }
+                clearbtn.onclick = function(){
+                    count =0 ;
+                    labelvalue.textContent = count;
+                }
+        </script>
+    </body>
+</html>

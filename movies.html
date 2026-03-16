@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMUNCH</title>
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --accent: #ab0000;
+            --bg-dark: #0f0811;
+            --card-bg: #1a1a1a;
+        }
+
+        /* Essential Styles */
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: white; }
+        .hidden { display: none !important; }
+        
+        /* Login Page */
+        .vibrant-bg { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+        .login-card { background: rgba(0, 0, 0, 0.7); padding: 3rem; border-radius: 20px; backdrop-filter: blur(15px); text-align: center; border: 1px solid rgba(255,255,255,0.1); width: 350px; }
+        input[type="email"], input[type="password"], #movieSearch { padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #444; background: #222; color: white; width: 90%; }
+        .btn-neon { padding: 12px 30px; background: var(--primary); border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; width: 100%; margin-top: 10px; }
+        .btn-neon:hover { background: #0099bb; box-shadow: 0 0 15px var(--primary); }
+
+        /* Dashboard */
+        header { padding: 30px; text-align: center; background: var(--bg-dark); border-bottom: 2px solid var(--primary); }
+        .filter-bar { padding: 15px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; background: #1a1a1a; }
+        .filter-btn { padding: 8px 15px; background: #333; border: 1px solid #555; color: white; border-radius: 20px; cursor: pointer; font-size: 0.9rem; }
+        .filter-btn.active { background: var(--primary); border-color: var(--primary); color: black; }
+
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        h2.section-title { border-left: 5px solid var(--primary); padding-left: 15px; margin: 40px 0 20px; text-transform: uppercase; letter-spacing: 2px; }
+
+        .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 25px; }
+        .movie-card { background: var(--card-bg); border-radius: 12px; overflow: hidden; position: relative; transition: 0.3s; border: 1px solid #333; }
+        .movie-card:hover { transform: scale(1.05); border-color: var(--primary); }
+        .movie-card img { width: 100%; height: 300px; object-fit: cover; cursor: pointer; }
+        
+        /* Action Buttons on Card */
+        .card-actions { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 5px; }
+        .action-btn { background: rgba(0,0,0,0.7); border: none; color: white; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .action-btn.active-watch { color: #ffeb3b; background: rgba(0,0,0,0.9); }
+        .action-btn.active-seen { color: #4caf50; background: rgba(0,0,0,0.9); }
+        .action-btn:hover { transform: scale(1.1); background: black; }
+
+        .movie-info { padding: 15px; }
+        .movie-info h4 { margin: 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .movie-info p { margin: 5px 0 0; color: #888; font-size: 0.85rem; }
+
+        /* Modal */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(5px); }
+        .modal { background: #1a1a1a; padding: 30px; border-radius: 15px; max-width: 600px; width: 90%; color: white; position: relative; border: 1px solid var(--primary); }
+        .modal-close { position: absolute; top: 15px; right: 15px; font-size: 30px; cursor: pointer; background: none; border: none; color: white; }
+        .ott-link a { display: inline-block; padding: 10px 20px; background: var(--accent); color: white; text-decoration: none; border-radius: 5px; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <section id="login-page" class="vibrant-bg">
+        <div class="login-card">
+            <h1 style="color: var(--primary); margin-bottom: 5px;">CINEMUNCH</h1>
+            <p style="margin-bottom: 25px; font-size: 0.9rem;">Popcorn and movies are perfected here</p>
+            <form onsubmit="event.preventDefault(); showDashboard();">
+                <input type="email" placeholder="Email Address" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit" class="btn-neon">Enter the Cinema</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+        <header>
+            <h1 style="color: var(--primary); margin: 0 0 15px 0;">CINEMUNCH</h1>
+            <input type="text" id="movieSearch" placeholder="Search by title, year, or category..." onkeyup="filterMovies()">
+        </header>
+
+        <nav class="filter-bar">
+            <button class="filter-btn active" onclick="setCategory('all', this)">All</button>
+            <button class="filter-btn" onclick="setCategory('romcom', this)">Romcom</button>
+            <button class="filter-btn" onclick="setCategory('action', this)">Action</button>
+            <button class="filter-btn" onclick="setCategory('drama', this)">Drama</button>
+            <button class="filter-btn" onclick="setCategory('family', this)">Family/Animation</button>
+            <button class="filter-btn" onclick="setCategory('watchlist', this)">My Watchlist ⭐</button>
+        </nav>
+
+        <main class="container">
+            <div id="hollywood-section">
+                <h2 class="section-title">Hollywood</h2>
+                <div class="movie-grid" id="grid-hollywood"></div>
+            </div>
+
+            <div id="indian-section">
+                <h2 class="section-title">Indian Cinema</h2>
+                <div class="movie-grid" id="grid-indian"></div>
+            </div>
+        </main>
+    </section>
+
+    <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <h2 id="modalTitle" style="color:var(--primary)"></h2>
+            <p id="modalYear" style="font-weight: bold;"></p>
+            <p id="modalDescription" style="line-height: 1.6; color: #ccc;"></p>
+            <div id="modalOTT" class="ott-link"></div>
+        </div>
+    </div>
+
+    <script>
+        // Store Watchlist and Seen movies in LocalStorage
+        let watchlist = JSON.parse(localStorage.getItem('cinemunch_watchlist')) || [];
+        let seenMovies = JSON.parse(localStorage.getItem('cinemunch_seen')) || [];
+        let currentFilter = 'all';
+
+        const movies = [
+            // Hollywood (IDs 1-20, 31-35, 43, 46-51, 53, 55, 56, 58-61)
+            { id: 1, title: "10 Things I Hate About You", year: 1999, category: "romcom", lang: "eng", img: "https://via.placeholder.com/200x300?text=10+Things", link: "https://www.netflix.com", description: "An enemies-to-lovers story." },
+            { id: 2, title: "Notting Hill", year: 1999, category: "romcom", lang: "eng", img: "https://via.placeholder.com/200x300?text=Notting+Hill", link: "https://www.netflix.com", description: "A movie star and a bookshop owner." },
+            { id: 3, title: "How to Lose a Guy in 10 Days", year: 2003, category: "romcom", lang: "eng", img: "https://via.placeholder.com/200x300?text=10+Days", link: "https://www.netflix.com", description: "Two people playing games fall for each other." },
+            { id: 13, title: "Pride & Prejudice", year: 2005, category: "drama", lang: "eng", img: "https://via.placeholder.com/200x300?text=Pride+Prejudice", link: "https://www.netflix.com", description: "A classic tale of love and misunderstanding." },
+            { id: 15, title: "La La Land", year: 2016, category: "drama", lang: "eng", img: "https://via.placeholder.com/200x300?text=La+La+Land", link: "https://www.netflix.com", description: "A jazz pianist and an actress fall in love." },
+            { id: 31, title: "The Dark Knight", year: 2008, category: "action", lang: "eng", img: "https://via.placeholder.com/200x300?text=Dark+Knight", link: "https://www.netflix.com", description: "Batman faces the Joker." },
+            { id: 46, title: "Elemental", year: 2023, category: "family", lang: "eng", img: "https://i.pinimg.com/1200x/36/67/4c/36674c6b227d00ecfd000b4b0c8f99af.jpg", link: "https://www.hotstar.com", description: "Fire and water discover common ground." },
+            { id: 4, title: "Clueless", year: 1995, img: "download (2).jpg", link: "https://www.netflix.com", description: "Cher learns that real love is closer than she thinks—and not something you can just organize." },
+            { id: 5, title: "Legally Blonde", year: 2001, img: "legally blond.jpg", link: "https://www.netflix.com", description: "Elle Woods proves that pink, heartbroken, and underestimated can still win the whole world." },
+            { id: 6, title: "The Kissing Booth", year: 2018, img: "the kissing booth.jpg", link: "https://www.netflix.com", description: "Elle falls for the one boy she promised she would never touch, and nothing feels simple again." },
+            { id: 7, title: "13 Going on 30", year: 2004, img: "13 going on 30.jpg", link: "https://www.netflix.com", description: "Jenna gets her wish to be thirty, flirty, and thriving, but her heart still belongs to one boy." },
+            { id: 8, title: "27 Dresses", year: 2008, img: "download (3).jpg", link: "https://www.netflix.com", description: "Jane plans every wedding but her own, until love interrupts her perfectly organized life." },
+            { id: 9, title: "The Princess Diaries", year: 2001, img: "minimalist poster.jpg", link: "https://www.disneyplus.com", description: "Mia's world flips when she discovers her crown, and somehow love fits into the chaos too." },
+            { id: 10, title: "Pitch Perfect", year: 2012, img: "download (5).jpg", link: "https://www.netflix.com", description: "Beca never meant to fall for the aca-world or for the boy who listens too closely." },
+            { id: 11, title: "When Harry Met Sally", year: 1989, img: "MOVIE POSTER (1).jpg", link: "https://www.netflix.com", description: "Harry and Sally talk, argue, walk away, and always find their way back to each other." },
+            { id: 12, title: "(500) Days of Summer", year: 2009, img: "500 Days Of Summer (1).jpg", link: "https://www.netflix.com", description: "Tom falls in love with an idea of Summer and learns how hard it is to let go of a dream." },
+            { id: 14, title: "The Royal Treatment", year: 2022, img: "The Royal Treatment minimalist poster.jpg", link: "https://www.netflix.com", description: "Isabella crashes into royal life and shows a prince what it means to live with heart." },
+            { id: 16, title: "The Notebook", year: 2004, img: "the notebook.jpg", link: "https://www.netflix.com", description: "Noah and Allie fight, fall apart, and always find their way back through every storm." },
+            { id: 17, title: "Pretty Woman", year: 1990, img: "download (5).jpg", link: "https://www.netflix.com", description: "Vivian and Edward rewrite the rules of their own lives, together, one step at a time." },
+            { id: 18, title: "The Idea of You", year: 2024, img: "THE IDEA OF YOU.jpg", link: "https://www.primevideo.com", description: "Solène falls for a younger pop star, and suddenly her whole life feels too small for her heart." },
+            { id: 19, title: "My Boss's Daughter", year: 2003, img: "My Boss's Daughter.jpg", link: "https://www.netflix.com", description: "Tom volunteers to house-sit and ends up in chaos, trouble, and unexpectedly, love." },
+            { id: 20, title: "She's the Man", year: 2006, img: "She’s the Man by Maja.jpg", link: "https://www.netflix.com", description: "Viola pretends to be her brother and falls for her roommate, making everything beautifully complicated." },
+            { id: 55, title: "Into the Spider-Verse", year: 2018, category: "animation", img: "https://i.pinimg.com/736x/46/7d/94/467d9422c34a27a813e84d4da80a0cb1.jpg", link: "https://www.netflix.com", description: "Teen Miles Morales becomes the Spider-Man of his universe and joins others from different dimensions." },
+            { id: 56, title: "Titanic", year: 1997, category: "classic", img: "https://i.pinimg.com/1200x/ea/3a/ae/ea3aaeb6fec6c6213df3ab1472c7e5a2.jpg", link: "https://www.hotstar.com", description: "A seventeen-year-old aristocrat falls in love with a kind but poor artist aboard the luxurious, ill-fated R.M.S. Titanic." },
+             { id: 58, title: "Zootopia", year: 2016, category: "family", img: "https://i.pinimg.com/1200x/93/0e/bd/930ebdcbe7dda50d57f4fa109ca7bb4c.jpg", link: "https://www.disneyplus.com", description: "In a city of anthropomorphic animals, a rookie bunny cop and a cynical con artist fox must work together to uncover a conspiracy." },
+            { id: 59, title: "Shang-Chi", year: 2021, category: "action", img: "https://i.pinimg.com/736x/b4/ab/4e/b4ab4edb59982bec29a2e171976749ce.jpg", link: "https://www.disneyplus.com", description: "The master of unarmed weaponry-based Kung Fu is forced to confront his past after being drawn into the Ten Rings organization." },
+            { id: 60, title: "Big Hero 6", year: 2014, category: "family", img: "https://i.pinimg.com/1200x/0d/10/b0/0d10b08f9990dd2354c0256a7172b2c5.jpg", link: "https://www.disneyplus.com", description: "A young robotics prodigy forms a superhero team with his plus-sized inflatable robot, Baymax." },
+            { id: 61, title: "Cruella", year: 2021, category: "drama", img: "https://i.pinimg.com/736x/1f/b8/fe/1fb8feb025910f44946e4a01afc1f2f2.jpg", link: "https://www.disneyplus.com", description: "Before she became a legend, she was Estella. Witness the punk-rock origins of Disney's most fashionable villain." },
+             { id: 53, title: "Coco", year: 2017, category: "family", img: "https://i.pinimg.com/1200x/f7/e3/a7/f7e3a71dcebb1280e6433d23efea1dda.jpg", link: "https://www.disneyplus.com", description: "A young boy journeys to the Land of the Dead to discover his family's history." },
+             { id: 32, title: "Inception", year: 2010, img: "minimalist poster (1).jpg", link: "https://www.netflix.com", description: "A thief who enters the dreams of others." },
+            { id: 33, title: "The Shawshank Redemption", year: 1994, img: "The Shawshank Redemption (1994).jpg", link: "https://www.netflix.com", description: "A story of hope and friendship in prison." },
+            { id: 34, title: "Pulp Fiction", year: 1994, img: "https://i.pinimg.com/736x/0a/29/c8/0a29c8e795ad6124189828e292443027.jpg", link: "https://www.netflix.com", description: "The lives of two mob hitmen intertwine." },
+            { id: 35, title: "Dead Poets Society", year: 1989, img: "dead poets society.jpg", link: "https://www.netflix.com", description: "Carpe Diem! Seize the day." },
+              { id: 43, title: "Tangled", year: 2010, img: "https://i.pinimg.com/1200x/1b/ab/42/1bab427212c0e536f2fda5dc95ae76f7.jpg", link: "https://www.disneyplus.com", description: "The best day ever involves a tower escape, a frying pan, and a lot of magic hair." },
+            { id: 44, title: "The Conjuring", year: 2013, img: "https://i.pinimg.com/1200x/2d/ba/7f/2dba7fc25e06824353cc9d5fce187645.jpg", link: "https://www.netflix.com", description: "Paranormal investigators help a family haunted by a dark presence in their farmhouse." },
+             { id: 47, title: "Frozen", year: 2013, category: "family", img: "https://i.pinimg.com/736x/9e/0c/f6/9e0cf60481c1fed1c43e530e28f39a76.jpg", link: "https://www.hotstar.com", description: "Fearless optimist Anna teams up with rugged mountain man Kristoff to find her sister Elsa, whose icy powers have trapped the kingdom in eternal winter." },
+            { id: 48, title: "Encanto", year: 2021, category: "family", img: "https://i.pinimg.com/736x/a8/ea/5b/a8ea5bc912d770ab0a4fd9bd912d2261.jpg", link: "https://www.hotstar.com", description: "The Madrigals are an extraordinary family who live in a charmed house, but Mirabel might be their only hope when the magic is in danger." },
+            { id: 49, title: "Moana", year: 2016, category: "family", img: "https://i.pinimg.com/1200x/bf/21/9c/bf219cdbd1545441fd8d49e4b875b0b1.jpg", link: "https://www.hotstar.com", description: "An adventurous teenager sails out on a daring mission to save her people, meeting the mighty demigod Maui along the way." },
+            { id: 50, title: "Bambi", year: 1942, category: "family", img: "https://i.pinimg.com/736x/86/b8/23/86b8236bed2843b56f2adee5bb5ddd4b.jpg", link: "https://www.hotstar.com", description: "A young deer named Bambi joins his new friends, a rabbit named Thumper and a skunk named Flower, in exploring his forest home." },
+            { id: 51, title: "Wish", year: 2023, category: "family", img: "https://i.pinimg.com/736x/9c/c8/bc/9cc8bc35430dc70445f6ac6ccc9463ad.jpg", link: "https://www.hotstar.com", description: "Asha, a sharp-witted idealist, makes a wish so powerful that it is answered by a cosmic force—a little ball of boundless energy called Star." },
+
+
+            // Indian Cinema (IDs 21-30, 36, 40-42, 45, 52, 54, 57, 62-77)
+            { id: 23, title: "Pushpa 2: The Rule", year: 2024, category: "action", lang: "ind", img: "https://i.pinimg.com/736x/f5/ec/3b/f5ec3b1c4430e2bd3ebe82d6e4636464.jpg", link: "https://www.netflix.com", description: "The clash continues." },
+            { id: 25, title: "Kalki 2898 AD", year: 2024, category: "action", lang: "ind", img: "https://i.pinimg.com/1200x/fc/d5/8e/fcd58ef69de6fe0bceeeb74e07c5e36d.jpg", link: "https://www.netflix.com", description: "The future of mythology." },
+            { id: 63, title: "Yeh Jawaani Hai Deewani", year: 2013, category: "romcom", lang: "ind", img: "https://i.pinimg.com/1200x/41/b3/cb/41b3cb8b2e141e00e91a2d5915a0e8de.jpg", link: "https://www.netflix.com", description: "Bunny and Naina discover home." },
+            { id: 68, title: "Kabhi Khushi Kabhie Gham", year: 2001, category: "drama", lang: "ind", img: "https://i.pinimg.com/1200x/8e/a9/e5/8ea9e57e38fe87cfad9361db18e8625e.jpg", link: "https://www.netflix.com", description: "All about loving your parents." },
+            { id: 52, title: "Eega", year: 2012, category: "action", lang: "ind", img: "https://i.pinimg.com/736x/b0/b9/86/b0b98609cef0aeb51b66401dedbd9180.jpg", link: "https://www.hotstar.com", description: "Reincarnated as a fly." },
+            { id: 22, title: "HIT: The Third Case", year: 2025, img: "Hit the third case movie poster Natural star Nani's Upcoming film Hit the third case poster_.jpg", link: "https://www.primevideo.com", description: "The next chapter in the Homicide Intervention Team." },
+            { id: 24, title: "RRR", year: 2022, img: "https://i.pinimg.com/736x/60/f6/43/60f6438d07c414f36db349badab2db9b.jpg", link: "https://www.netflix.com", description: "A fearless warrior on a perilous mission comes face to face with a steely cop serving British forces." },
+            { id: 26, title: "Baahubali: The Beginning", year: 2015, img: "https://i.pinimg.com/1200x/59/4d/ee/594dee721f7ef97677dff948dfbab13a.jpg", link: "https://www.netflix.com", description: "An epic battle for a kingdom." },
+            { id: 27, title: "Sita Ramam", year: 2022, img: "https://i.pinimg.com/736x/0d/c7/f9/0dc7f9423a6843e2c5bedfb9a2e4abb7.jpg", link: "https://www.hotstar.com", description: "An orphan soldier's life changes after he receives a letter from a girl named Sita." },
+            { id: 28, title: "Bommarillu", year: 2006, img: "https://i.pinimg.com/736x/70/93/56/709356baa588c022e0f30266d1fbd6c1.jpg", link: "https://www.zee5.com", description: "A classic family drama about father-son bonding." },
+            { id: 29, title: "3 Idiots", year: 2009, img: "https://i.pinimg.com/736x/7a/ef/d6/7aefd617f3065dc6eed701c87fb6adb4.jpg", link: "https://www.netflix.com", description: "Two friends are searching for their long lost companion. They revisit their college days." },
+            { id: 30, title: "Zindagi Na Milegi Dobara", year: 2011, img: "https://i.pinimg.com/736x/18/40/83/18408327613f4d30b7b731ff2bbff8fa.jpg", link: "https://www.netflix.com", description: "Three friends decide to turn their fantasy vacation into reality after one of them gets engaged." },
+            { id: 40, title: "Om Shanti Om", year: 2007, img: "https://i.pinimg.com/1200x/1c/a5/3d/1ca53d0d0edb6faf74aa05a7e02c35e9.jpg", link: "https://www.netflix.com", description: "In the 1970s, Om, an aspiring actor, is murdered, but is reincarnated into the present day." },
+            { id: 36, title: "HanuMan", year: 2024, img: "https://i.pinimg.com/736x/4a/ba/b5/4abab59d6cca3f03074c6d5650ddd369.jpg", link: "https://www.zee5.com", description: "An imaginary place called Anjanadri where the protagonist gets the powers of Hanuman." },
+            { id: 41, title: "Arjun Reddy", year: 2017, img: "https://i.pinimg.com/736x/aa/e1/e8/aae1e8aea324d6518a5a4ecd6b13f5ff.jpg", link: "https://www.netflix.com", description: "A high-functioning surgeon spirals into self-destruction after losing the love of his life." },
+            { id: 42, title: "Animal", year: 2023, img: "https://i.pinimg.com/736x/15/55/46/155546e5e474ca037d382a4fd18b9aad.jpg", link: "https://www.netflix.com", description: "A violent, complex exploration of a son's extreme devotion to his father." },
+            { id: 45, title: "Anand", year: 2004, img: "https://i.pinimg.com/1200x/2a/b1/0d/2ab10d6e842f28ff31e837f0f142e86c.jpg", link: "https://www.hotstar.com", description: "A beautiful story about a girl next door and how a new neighbor changes her life." },
+           { id: 52, title: "Eega", year: 2012, category: "mass", img: "https://i.pinimg.com/736x/b0/b9/86/b0b98609cef0aeb51b66401dedbd9180.jpg", link: "https://www.hotstar.com", description: "A murdered man is reincarnated as a housefly and seeks revenge on his killer." },
+            { id: 54, title: "Salaar", year: 2023, category: "mass", img: "https://i.pinimg.com/736x/72/b0/19/72b019520b08c6a758b27ec8f7d64484.jpg", link: "https://www.netflix.com", description: "A gang leader tries to keep a promise made to a dying friend." },
+            { id: 57, title: "Gangubai Kathiawadi", year: 2022, category: "drama", img: "https://i.pinimg.com/736x/15/ae/25/15ae251fc322b55030bdf9f9226656a8.jpg", link: "https://www.netflix.com", description: "The story of a young girl who rises to power in Kamathipura, becoming a matriarch and a champion for her community." },
+            { id: 62, title: "Sanam Teri Kasam", year: 2016, category: "romance", img: "https://i.pinimg.com/736x/f1/e8/54/f1e8548243950d80940e35aeca64084f.jpg", link: "https://www.zee5.com", description: "A musical tale of love and sacrifice that will leave you in tears." },
+            { id: 63, title: "Yeh Jawaani Hai Deewani", year: 2013, category: "romcom", img: "https://i.pinimg.com/1200x/41/b3/cb/41b3cb8b2e141e00e91a2d5915a0e8de.jpg", link: "https://www.netflix.com", description: "Bunny and Naina discover that sometimes you have to stop running to find home." },
+            { id: 64, title: "Ae Dil Hai Mushkil", year: 2016, category: "romance", img: "https://i.pinimg.com/736x/2a/da/15/2ada1553a640acc8e94d6d4d78cc6aff.jpg", link: "https://www.primevideo.com", description: "A journey of unrequited love, friendship, and the music that heals it." },
+            { id: 65, title: "Raazi", year: 2018, category: "thriller", img: "https://i.pinimg.com/736x/2d/22/8f/2d228f084ca012d44547e8d6190da780.jpg", link: "https://www.primevideo.com", description: "A young Indian spy is married into a Pakistani family during the 1971 war." },
+            { id: 66, title: "Dear Zindagi", year: 2016, category: "drama", img: "https://i.pinimg.com/736x/44/be/8a/44be8a48dfb5dce96667a32d8cbe531f.jpg", link: "https://www.netflix.com", description: "Kaira learns that it's okay not to be okay, with a little help from Jug." },
+            { id: 67, title: "Chennai Express", year: 2013, category: "comedy", img: "https://i.pinimg.com/1200x/9d/c2/30/9dc2303e1340b5b237fdf6eabbb6bb35.jpg", link: "https://www.netflix.com", description: "Don't underestimate the power of a common man (or a fast train to Rameshwaram)!" },
+            { id: 68, title: "Kabhi Khushi Kabhie Gham", year: 2001, category: "drama", img: "https://i.pinimg.com/1200x/8e/a9/e5/8ea9e57e38fe87cfad9361db18e8625e.jpg", link: "https://www.netflix.com", description: "It's all about loving your parents. A classic tale of family, pride, and reunions." },
+            { id: 69, title: "PK", year: 2014, category: "comedy", img: "https://i.pinimg.com/736x/31/9f/e8/319fe8ff0e31e1101702f78e1fbffb77.jpg", link: "https://www.netflix.com", description: "An alien on Earth loses his communication device and questions religious dogmas in his search for it." },
+            { id: 70, title: "Rocky Aur Rani Kii Prem Kahaani", year: 2023, category: "romcom", img: "https://i.pinimg.com/1200x/77/77/4b/77774b2aaa16b6a840ef57530fdd515a.jpg", link: "https://www.primevideo.com", description: "A flamboyant Punjabi guy and an intellectual Bengali journalist fall in love despite their families' differences." },
+            { id: 71, title: "2 States", year: 2014, category: "romcom", img: "https://i.pinimg.com/736x/67/17/23/671723a12155f73b7de2644de6b56565.jpg", link: "https://www.hotstar.com", description: "A cultural clash ensues when a Punjabi boy and a Tamilian girl decide to get married." },
+            { id: 72, title: "Student of the Year", year: 2012, category: "drama", img: "https://i.pinimg.com/736x/13/b8/83/13b883ab1442a0c6d1f9e6586749da99.jpg", link: "https://www.netflix.com", description: "Compete for the trophy, fight for the girl, and learn what friendship really means." },
+            { id: 73, title: "Devdas", year: 2002, mood: "heartbroken", category: "classic", img: "https://i.pinimg.com/736x/d8/c7/78/d8c7788bdacf55793a5366ba85f6b921.jpg", link: "https://www.netflix.com", description: "A tragic masterpiece of love, longing, and grand aesthetics." },
+            { id: 74, title: "Yodha", year: 2024, mood: "thrilled", category: "action", img: "https://i.pinimg.com/736x/83/58/61/83586173b25cef30afc4c610b72c394f.jpg", link: "https://www.primevideo.com", description: "An off-duty soldier thwarts a plane hijack in a high-stakes mission." },
+            { id: 75, title: "Kapoor & Sons", year: 2016, mood: "emotional", category: "drama", img: "https://i.pinimg.com/736x/c8/90/e0/c890e0bf9498624ff2d5388de59bf0ac.jpg", link: "https://www.netflix.com", description: "A realistic and moving look at the secrets and bonds within a dysfunctional family." },
+            { id: 76, title: "Badrinath Ki Dulhania", year: 2017, mood: "happy", category: "romcom", img: "https://i.pinimg.com/1200x/fd/0c/a1/fd0ca1a0657c2bf710266db240edfdb5.jpg", link: "https://www.primevideo.com", description: "A colorful journey of love, growth, and breaking traditional barriers." },
+            { id: 77, title: "Param Sundari (Mimi)", year: 2021, mood: "party", category: "drama", img: "https://i.pinimg.com/1200x/cd/01/df/cd01dfa01f388ecf250110fbe8fbb151.jpg", link: "https://www.netflix.com", description: "A small-town girl agrees to be a surrogate to chase her Bollywood dreams." }
+        ];
+
+        function showDashboard() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            renderMovies(movies);
+        }
+
+        function toggleWatchlist(id, event) {
+            event.stopPropagation();
+            if (watchlist.includes(id)) {
+                watchlist = watchlist.filter(mId => mId !== id);
+            } else {
+                watchlist.push(id);
+            }
+            localStorage.setItem('cinemunch_watchlist', JSON.stringify(watchlist));
+            renderMovies(movies);
+        }
+
+        function toggleSeen(id, event) {
+            event.stopPropagation();
+            if (seenMovies.includes(id)) {
+                seenMovies = seenMovies.filter(mId => mId !== id);
+            } else {
+                seenMovies.push(id);
+            }
+            localStorage.setItem('cinemunch_seen', JSON.stringify(seenMovies));
+            renderMovies(movies);
+        }
+
+        function setCategory(cat, btn) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterMovies();
+        }
+
+        function renderMovies(movieList) {
+            const gridHollywood = document.getElementById("grid-hollywood");
+            const gridIndian = document.getElementById("grid-indian");
+            
+            gridHollywood.innerHTML = "";
+            gridIndian.innerHTML = "";
+
+            movieList.forEach(movie => {
+                const isWatched = watchlist.includes(movie.id);
+                const isSeen = seenMovies.includes(movie.id);
+
+                const card = document.createElement("div");
+                card.className = "movie-card";
+                card.innerHTML = `
+                    <div class="card-actions">
+                        <button class="action-btn ${isWatched ? 'active-watch' : ''}" onclick="toggleWatchlist(${movie.id}, event)" title="Add to Watchlist">⭐</button>
+                        <button class="action-btn ${isSeen ? 'active-seen' : ''}" onclick="toggleSeen(${movie.id}, event)" title="Mark as Seen">✔</button>
+                    </div>
+                    <img src="${movie.img}" alt="${movie.title}" onclick="openModal(${JSON.stringify(movie).replace(/"/g, '&quot;')})" onerror="this.src='https://via.placeholder.com/200x300?text=${movie.title}'">
+                    <div class="movie-info">
+                        <h4>${movie.title}</h4>
+                        <p>${movie.year} • ${movie.category.toUpperCase()}</p>
+                    </div>
+                `;
+
+                if (movie.lang === 'eng') gridHollywood.appendChild(card);
+                else gridIndian.appendChild(card);
+            });
+
+            // Hide sections if empty
+            document.getElementById('hollywood-section').style.display = gridHollywood.innerHTML ? 'block' : 'none';
+            document.getElementById('indian-section').style.display = gridIndian.innerHTML ? 'block' : 'none';
+        }
+
+        function filterMovies() {
+            const searchTerm = document.getElementById('movieSearch').value.toLowerCase();
+            
+            const filtered = movies.filter(m => {
+                const matchesSearch = m.title.toLowerCase().includes(searchTerm) || m.category.includes(searchTerm);
+                const matchesCat = (currentFilter === 'all') || 
+                                   (currentFilter === 'watchlist' && watchlist.includes(m.id)) || 
+                                   (m.category === currentFilter);
+                return matchesSearch && matchesCat;
+            });
+            
+            renderMovies(filtered);
+        }
+
+        function openModal(movie) {
+            document.getElementById('modalTitle').innerText = movie.title;
+            document.getElementById('modalYear').innerText = `Release Year: ${movie.year}`;
+            document.getElementById('modalDescription').innerText = movie.description;
+            const ottName = movie.link.includes('netflix') ? 'Netflix' : 
+                            movie.link.includes('hotstar') ? 'Hotstar' : 
+                            movie.link.includes('prime') ? 'Prime Video' : 'OTT';
+            document.getElementById('modalOTT').innerHTML = `<a href="${movie.link}" target="_blank">Watch on ${ottName}</a>`;
+            document.getElementById('modalBackdrop').style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById('modalBackdrop').style.display = "none";
+        }
+    </script>
+</body>
+</html>
